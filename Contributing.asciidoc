@@ -1,0 +1,115 @@
+= Contributing =
+
+== Firefox ==
+
+=== 1. Setup ===
+1. Install the Firefox addon sdk (not the nightly version - it's untested with grd me) and follow the steps to activate it: https://developer.mozilla.org/en-US/Add-ons/SDK/Tutorials/Installation.
+2. Clone the grd.me repo `git clone https://github.com/winhowes/grd.me.git`.
+3. Sanity check. In terminal run:
+----
+cd grd.me/Firefox
+cfx run
+----
+A Firefox instance should run with grd.me installed.
+
+=== 2. Understanding the File Structure ===
+From the root directory (`/Firefox`) you should have a file structure like this:
+-----
+data/
+lib/
+test/
+package.json
+grd_me.xpi
+-----
+
+. `grd_me.xpi` is the zipped Grd Me extension which, when opened in Firefox will install Grd Me.
+
+. `package.json` is a JSON file laying out some of the basic data (author, website info, logos, etc.) for Grd Me. It also contains the preference names and defaults. The `name` property is how the JavaScript access the preferences, and `value and `type` denote the default value and type of preference respectively.  It is sometimes helpful when developing to change these default values. *Be sure to revert any changes you make here for testing when you push unless it's part of your change.*  More info on preferences can be found here: https://developer.mozilla.org/en-US/Add-ons/SDK/High-Level_APIs/simple-prefs.
+
+. `test/` contains some basic sanity tests, but these need to be built out. More info on tests here: https://developer.mozilla.org/en-US/Add-ons/SDK/Tutorials/Unit_testing.
+
+. `lib/` contains the background scripts:
+
+* `main.js` is the main background script. It imports the other modules, sets up the default storage, and injects most of the content scripts that run in the webpage.
+
+* `intercept.js` is the module which handles intercepting sandboxed decryption iframes and injects scripts into those frames.
+
+* `keyManager.js` sets up and talks to the key manager panel. It also listens for key sharing requests and alerts the user of such.
+
+* `secureTextPanel.js` is the background script that talks to the JavaScript-protected textbox and copies that ciphertext to the clipboard.
+
+* `/lib/` contains a the AES-256 library (modified to work with Firefox sdk) used for encrypting and decrypting the user's keychain.
+
+. `data/` contains the content scripts (the injected HTML, CSS, and JavaScript):
+
+* `constants.js` contains some of the constants and global variables used by the content scripts.
+
+* `crypt.js` looks for ciphertext within the page and calls the background script to decrypt it. It inserts decrypted ciphertext (or sandboxed decryption frames) into the page and handles encrypting plaintext. It also passes some CSS into sandboxed decryption frames.
+
+* `frameComm.js` is used to as a bridge for background scripts and content scripts to communicate with sandboxed decryption frames.
+
+* `intercept.js` is loaded into the intercepted sandboxed decryption frames. It sanitizes content, injects styles, and exports events to the parent frame with the help of `frameComm.js`.
+
+* `observer.js` sets up an observer that listens for changes in the DOM and alerts the the appropriate ciphertext checker in either `crypt.js` or `intercept.js`.
+
+* `utf8Meta.phtml` is a partial that sets the character encoding for intercepted sandboxed decryption frames to UTF-8.
+
+* `/chrome/` contains scripts which run at the chrome (background) level:
+
+  1. `dummy.jsm` is used for the background scripts to import a webworker contained in `worker.js`.
+  2. `chromeFrame.js` fetches the CSS from the main page and passes it back to the `intercept.js` module (background script) for it to be injected into the sandboxed decryption frame
+  3. `worker.js` is a web worker used by the background script to handle decryption and cryptographic verification of short decryptions
+
+* `/icons/` contains the Grd Me icons and images used in the key manager.
+
+* `/keyMangager/` contains the HTML, CSS, and JavaScript handling the key manager. All the logic is in `keyManager.js` other than that running in the key manager module (background script) and `dropdown.js` which creates the dropdown search suggestions.
+
+* `/lib/` contains the various libraries used by the content scripts.
+
+* `/secureTextPanel/` contains the HTML and the CSS for the JavaScript-protected textbox. The JavaScript that is injected into this textbox is the same as that injected into the main page (`crypt.js`).
+
+=== 3. Additional resources ===
+1. The Firefox sdk documentation: https://developer.mozilla.org/en-US/Add-ons/SDK/Tutorials/Getting_started
+2. Grd Me documentation: https://grd.me/docs
+
+== Chrome ==
+
+=== 1. Setup ===
+1. Clone the grd.me repo `git clone https://github.com/winhowes/grd.me.git`.
+2. Drag the `Chrome` folder into chrome://extensions/ and it should install.
+3. Check the "Developer mode" checkbox in chrome://extensions/.
+
+=== 2. Understanding the File Structure ===
+From the root directory (`/Chrome`) you should have a file structure like this:
+-----
+_locales/
+icons/
+src/
+manifest.json
+-----
+
+. `_locales/` contains some generic localization JSON that needs to either be scrapped or ported to work with Grd Me.
+
+. `icons/` contains the Grd Me icons.
+
+. `manifest.json` is a JSON file that contains the basic information for Grd Me (author, version, etc.) It also defines the permissions, the content scripts to be injected, where the content scripts should be injected, the browser action (the Grd Me icon in the toolbar), and the preferences page.
+
+. `src/` contains the source code for Grd Me on Chrome:
+
+  1. `/bg/` contains the main background script, which initializes storage, sets up communication with the content scripts, handles key sharing requests and alerts the user of such.
+  2. `/browser_action/`contains the HTML, CSS, JavaScript and images relevant to the the keyManager. All of the logic is contained in `keyManager.js` except for some bits related to key sharing contained in `/bg/background.js` and the logic which creates the dropdowns for search suggesstions, `dropdown.js`.
+  3. `/inject/` contains the injected content scripts:
+     1. `constants.js` contains some of the constants and global variables used by the content scripts.
+     2. `crypt.js` looks for ciphertext within the page and attempts to decrypt it. It inserts decrypted ciphertext (or sandboxed decryption frames) into the page and handles encrypting plaintext. It also passes some CSS into sandboxed decryption frames.
+     3. `frameComm.js` is used to as a bridge for content scripts to communicate with sandboxed decryption frames.
+     4. `intercept.js` prepares the sandboxed decryption iframe and handles the setup for initializing the frame.
+     5. `interceptedFrame.js`  is loaded into the intercepted sandboxed decryption frames. It sanitizes content, injects styles, and exports events to the parent frame with the help of `frameComm.js`.
+     6. `observer.js` sets up an observer that listens for changes in the DOM and alerts the the appropriate ciphertext checker in either `crypt.js` or `interceptedFrame.js`.
+     7. `utf8Meta.phtml` is a partial that sets the character encoding for intercepted sandboxed decryption frames to UTF-8.
+     8. `/lib/` contains the various libraries used by the content scripts.
+  4. `/options/` contains the HTML, CSS, and JavaScript for user preferences in chrome://extensions/.
+  5. `/secureTextPopup/`contains the HTML and CSS for the JavaScript-protected textbox. The JavaScript that is injected into this textbox is the same as that injected into the main page (`crypt.js`).
+
+=== 3. Additional resources ===
+1. The Chrome extension documentation: https://developer.chrome.com/extensions/getstarted
+2. Grd Me documentation: https://grd.me/docs
