@@ -108,7 +108,7 @@ manifest.json
      7. `utf8Meta.phtml` is a partial that sets the character encoding for intercepted sandboxed decryption frames to UTF-8.
      8. `/lib/` contains the various libraries used by the content scripts.
   4. `/options/` contains the HTML, CSS, and JavaScript for user preferences in chrome://extensions/.
-  5. `/secureTextPopup/`contains the HTML and CSS for the JavaScript-protected textbox. The JavaScript that is injected into this textbox is the same as that injected into the main page (`crypt.js`).
+  5. `/secureTextPopup/` contains the HTML and CSS for the JavaScript-protected textbox. The JavaScript that is injected into this textbox is the same as that injected into the main page (`crypt.js`).
 
 === 3. Additional resources ===
 1. The Chrome extension documentation: https://developer.chrome.com/extensions/getstarted
