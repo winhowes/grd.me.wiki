@@ -34,9 +34,9 @@ grd_me.xpi
 
 * `intercept.js` is the module which handles intercepting sandboxed decryption iframes and injects scripts into those frames.
 
-* `keyManager.js` sets up and talks to the key manager panel. It also listens for key sharing requests and alerts the user of such.
+* `keyManager.js` is the module which sets up and talks to the key manager panel. It also listens for key sharing requests and alerts the user of such.
 
-* `secureTextPanel.js` is the background script that talks to the JavaScript-protected textbox and copies that ciphertext to the clipboard.
+* `secureTextPanel.js` is the module that talks to the JavaScript-protected textbox and copies that ciphertext to the clipboard.
 
 * `/lib/` contains a the AES-256 library (modified to work with Firefox sdk) used for encrypting and decrypting the user's keychain.
 
