@@ -97,7 +97,7 @@ manifest.json
 . `src/` contains the source code for Grd Me on Chrome:
 
   1. `/bg/` contains the main background script, which initializes storage, sets up communication with the content scripts, handles key sharing requests and alerts the user of such.
-  2. `/browser_action/`contains the HTML, CSS, JavaScript and images relevant to the the keyManager. All of the logic is contained in `keyManager.js` except for some bits related to key sharing contained in `/bg/background.js` and the logic which creates the dropdowns for search suggesstions, `dropdown.js`.
+  2. `/browser_action/` contains the HTML, CSS, JavaScript and images relevant to the the keyManager. All of the logic is contained in `keyManager.js` except for some bits related to key sharing contained in `/bg/background.js` and the logic which creates the dropdowns for search suggesstions, `dropdown.js`.
   3. `/inject/` contains the injected content scripts:
      1. `constants.js` contains some of the constants and global variables used by the content scripts.
      2. `crypt.js` looks for ciphertext within the page and attempts to decrypt it. It inserts decrypted ciphertext (or sandboxed decryption frames) into the page and handles encrypting plaintext. It also passes some CSS into sandboxed decryption frames.
