@@ -24,7 +24,7 @@ grd_me.xpi
 
 . `grd_me.xpi` is the zipped Grd Me extension which, when opened in Firefox will install Grd Me.
 
-. `package.json` is a JSON file laying out some of the basic data (author, website info, logos, etc.) for Grd Me. It also contains the preference names and defaults. The `name` property is how the JavaScript access the preferences, and `value and `type` denote the default value and type of preference respectively.  It is sometimes helpful when developing to change these default values. *Be sure to revert any changes you make here for testing when you push unless it's part of your change.*  More info on preferences can be found here: https://developer.mozilla.org/en-US/Add-ons/SDK/High-Level_APIs/simple-prefs.
+. `package.json` is a JSON file laying out some of the basic data (author, website info, logos, etc.) for Grd Me. It also contains the preference names and defaults. The `name` property is how the JavaScript access the preferences, and `value` and `type` denote the default value and type of preference respectively.  It is sometimes helpful when developing to change these default values. *Be sure to revert any changes you make here for testing when you push unless it's part of your change.*  More info on preferences can be found here: https://developer.mozilla.org/en-US/Add-ons/SDK/High-Level_APIs/simple-prefs.
 
 . `test/` contains some basic sanity tests, but these need to be built out. More info on tests here: https://developer.mozilla.org/en-US/Add-ons/SDK/Tutorials/Unit_testing.
 
